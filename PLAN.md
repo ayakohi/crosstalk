@@ -40,7 +40,7 @@ Done when:
 - [x] 4. Watcher: `intercom-watch.sh` reads `URL` and `KEY` from `intercom-watch.config` (parsed, never sourced), stops with a plain line when the file or a value is missing; example config · files: intercom-watch.sh, intercom-watch.config.example, .gitignore · CHECK: with no config, `bash intercom-watch.sh --ring` prints the missing-config line and exits 1; `git check-ignore intercom-watch.config` succeeds.
 - [x] 5. Local end-to-end run: fresh local D1 + `wrangler dev --test-scheduled` with a `.dev.vars` · CHECK, each observed: tools/list on the secret path = exactly `glass_intercom`; a wrong path is refused; open + say + listen over curl works; the watcher (config pointed at localhost) rings for a call addressed to claude-code and its ear hears a message; `curl /__scheduled?cron=*+*+*+*+*` runs the sweep without error in the dev log.
 - [x] 6. SETUP.md (AI-facing) and README.md (human), written from step 5's real commands · files: SETUP.md, README.md, .dev.vars.example · CHECK: a cold `reader` helper given only SETUP.md returns the ordered list of commands and every place it would have to guess; the list matches step 5's commands plus the Cloudflare-only ones (login, d1 create, secret put, deploy), and the guess list is empty or fixed; README names both authors in byline and credit (2 lines); privacy check prints `PRIVACY: clean`.
-- [ ] 7. Close: every CHECK and the tests once more, privacy check, Done-when line by line · CHECK: `npm test && npx tsc --noEmit && bash <scratchpad>/privacy-check.sh`.
+- [x] 7. Close: every CHECK and the tests once more, privacy check, Done-when line by line · CHECK: `npm test && npx tsc --noEmit && bash <scratchpad>/privacy-check.sh`.
 
 ## ASK
 - Settled: license MIT, credit "both authors" (owner's ruling relayed by the coordinating session; ask if she wants another).
@@ -72,4 +72,4 @@ Done when:
 - step 2 · test/intercom.test.ts · the empty-SEATS test checks the tool text only, not how `to` behaves with no seats (covered by addressedTo: exact match only).
 
 ## WHERE IT STANDS
-Steps 1–6 done: Worker, tests (54), watcher, local end-to-end run, SETUP + README + LICENSE, renamed to Crosstalk. Next: step 7, close (all checks, privacy, owner's look before any push).
+Finished locally. 54 tests pass, tsc clean, a fresh local D1 holds both tables + index, a fresh `wrangler dev` lists exactly `crosstalk` and refuses a wrong path with 404, SETUP's commands were run against localhost, and the privacy check (files and full git history) is clean. `origin` points at the public `crosstalk` repo; nothing is pushed. Waiting on the owner's look and go. A real Cloudflare deploy was never run (login, d1 create --remote, secret put, deploy are untested here).
