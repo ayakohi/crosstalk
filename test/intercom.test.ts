@@ -1,4 +1,4 @@
-// glass_intercom tests — the call logic first, then storage + the tool, the route and the sweep.
+// crosstalk tests — the call logic first, then storage + the tool, the route and the sweep.
 // Run: npm test
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -572,7 +572,7 @@ test("the log keeps who, when, how many and how each call ended; never what was 
   await sweepIntercom(env, c.deps.now());
   assert.equal(outcome(log.get("ic-t2") as any), "nobody picked up; it timed out after 15 minutes");
   const text = await tool(env, c.deps, { action: "log", as: "claude-code" });
-  assert.match(text, /^Intercom log, newest first \(2 shown/);
+  assert.match(text, /^Crosstalk log, newest first \(2 shown/);
   assert.match(text, /2026-12-12 10:00 UTC · ic-t1 · claude-code and claude.ai · "answered" · 2 messages · claude.ai hung up after 0 minutes/);
   assert.match(text, /ic-t2 · claude-code calling anyone · "nobody came" · 0 messages · nobody picked up; it timed out after 15 minutes/);
   assert.doesNotMatch(text, /secret words/);

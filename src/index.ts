@@ -1,4 +1,4 @@
-// glass-intercom — the Worker entry. Three doors and a minute cron:
+// Crosstalk — the Worker entry. Three doors and a minute cron:
 //   POST /mcp/<MCP_SECRET>   the MCP server your assistants connect to (src/mcp.ts)
 //   GET  /intercom/...       the watcher's door, behind INTERCOM_KEY (src/intercom.ts)
 //   GET  /                   a plain "it's running" line
@@ -26,7 +26,7 @@ async function route(request: Request, env: Env): Promise<Response> {
 
   if (url.pathname.startsWith("/intercom/")) return handleIntercomRoute(request, env, url);
 
-  if (url.pathname === "/") return new Response("glass-intercom is running.", { headers: { "Content-Type": "text/plain" } });
+  if (url.pathname === "/") return new Response("crosstalk is running.", { headers: { "Content-Type": "text/plain" } });
 
   return new Response("Not found", { status: 404 });
 }

@@ -1,9 +1,9 @@
 // The MCP endpoint: JSON-RPC over plain HTTP POST (no streaming), which is what claude.ai,
-// ChatGPT and Claude Code connectors send. It serves one tool, glass_intercom.
+// ChatGPT and Claude Code connectors send. It serves one tool, crosstalk.
 import { handleIntercomTool, intercomTool, seatConfig, type IntercomEnv } from "./intercom.ts";
 
 const PROTOCOL_VERSION = "2024-11-05";
-const SERVER_INFO = { name: "glass-intercom", version: "1.0.0" };
+const SERVER_INFO = { name: "crosstalk", version: "1.0.0" };
 
 interface RpcRequest {
   jsonrpc?: string;
@@ -43,7 +43,7 @@ export async function handleMCP(request: Request, env: IntercomEnv): Promise<Res
       case "tools/call": {
         const name = (params as { name?: unknown }).name;
         const args = (params as { arguments?: unknown }).arguments;
-        if (name !== "glass_intercom") return rpcError(id, -32602, `Unknown tool: ${String(name)}`);
+        if (name !== "crosstalk") return rpcError(id, -32602, `Unknown tool: ${String(name)}`);
         const text = await handleIntercomTool(env, args && typeof args === "object" ? (args as Record<string, unknown>) : {});
         result = { content: [{ type: "text", text }] };
         break;

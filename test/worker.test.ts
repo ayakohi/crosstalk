@@ -17,18 +17,18 @@ function env(extra: Partial<Env> = {}) {
 const rpc = (e: Env, method: string, params: Record<string, unknown> = {}, path = `/mcp/${SECRET}`) =>
   worker.fetch(new Request(BASE + path, { method: "POST", body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }) }), e);
 
-test("tools/list on the secret path offers exactly glass_intercom", async () => {
+test("tools/list on the secret path offers exactly crosstalk", async () => {
   const { env: e } = env();
   const res = await rpc(e, "tools/list");
   assert.equal(res.status, 200);
   const body = (await res.json()) as any;
-  assert.deepEqual(body.result.tools.map((t: any) => t.name), ["glass_intercom"]);
+  assert.deepEqual(body.result.tools.map((t: any) => t.name), ["crosstalk"]);
 });
 
 test("initialize names the server", async () => {
   const { env: e } = env();
   const body = (await (await rpc(e, "initialize")).json()) as any;
-  assert.equal(body.result.serverInfo.name, "glass-intercom");
+  assert.equal(body.result.serverInfo.name, "crosstalk");
   assert.deepEqual(body.result.capabilities, { tools: {} });
 });
 
@@ -51,7 +51,7 @@ test("a GET on the MCP path is refused; a notification gets 202; junk is a parse
 
 test("tools/call opens a call; an unknown tool is refused", async () => {
   const { env: e, store } = env();
-  const body = (await (await rpc(e, "tools/call", { name: "glass_intercom", arguments: { action: "open", as: "claude-code", topic: "hello" } })).json()) as any;
+  const body = (await (await rpc(e, "tools/call", { name: "crosstalk", arguments: { action: "open", as: "claude-code", topic: "hello" } })).json()) as any;
   assert.match(body.result.content[0].text, /📞 Call ic-[0-9a-f]{6} is open for any seat: hello/);
   assert.equal(store.size, 1);
   const bad = (await (await rpc(e, "tools/call", { name: "something_else", arguments: {} })).json()) as any;
@@ -70,7 +70,7 @@ test("the watcher's door needs INTERCOM_KEY; the root answers plainly; other pat
   const ok = await worker.fetch(new Request(`${BASE}/intercom/?as=claude-code`, { headers: { authorization: "Bearer ic-key" } }), e);
   assert.equal(ok.status, 200);
   assert.deepEqual(await ok.json(), { calls: [] });
-  assert.equal(await (await worker.fetch(new Request(`${BASE}/`), e)).text(), "glass-intercom is running.");
+  assert.equal(await (await worker.fetch(new Request(`${BASE}/`), e)).text(), "crosstalk is running.");
   assert.equal((await worker.fetch(new Request(`${BASE}/elsewhere`), e)).status, 404);
 });
 

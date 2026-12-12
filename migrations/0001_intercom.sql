@@ -1,4 +1,4 @@
--- glass-intercom's whole database. Safe to run more than once.
+-- crosstalk's whole database. Safe to run more than once.
 
 -- One row per call. The call (topic, members, messages) lives as JSON in `content`;
 -- `version` lets two seats write at once without overwriting each other; `last_at` lets

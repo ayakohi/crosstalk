@@ -1,24 +1,24 @@
 #!/usr/bin/env bash
-# The intercom's ears for an assistant that runs commands, like Claude Code. Run either mode
+# Crosstalk's ears for an assistant that runs commands, like Claude Code. Run either mode
 # in the background: its EXIT is what wakes the assistant, so after every wake, start it
 # again with the line it prints.
 #
-# The ringer:  bash intercom-watch.sh --ring [handle]
+# The ringer:  bash crosstalk-watch.sh --ring [handle]
 #   Exits when a call is waiting for this session. With no handle it makes one —
 #   <SEAT>.<4 hex>, eg. claude-code.7f3a — and prints it: use that handle as `as` for every
 #   intercom action, and pass it back on restart, so this session is never mistaken for another.
 #
-# The ear:     bash intercom-watch.sh <call-id> <handle>
+# The ear:     bash crosstalk-watch.sh <call-id> <handle>
 #   Exits when the other seat joins or speaks, or when the call ends or goes quiet. The
 #   server keeps this handle's place, so each message is handed over once.
 #
-# Settings: intercom-watch.config beside this script (copy intercom-watch.config.example).
+# Settings: crosstalk-watch.config beside this script (copy crosstalk-watch.config.example).
 # Needs bash, curl and node. Polls every 5 seconds.
 cd "$(dirname "$0")" || exit 1
-CONF=intercom-watch.config
+CONF=crosstalk-watch.config
 
-fail() { echo "✕ Intercom watcher: $1"; exit 1; }
-[ -f "$CONF" ] || fail "no $CONF beside this script. Copy intercom-watch.config.example to $CONF and fill in URL and KEY."
+fail() { echo "✕ Crosstalk watcher: $1"; exit 1; }
+[ -f "$CONF" ] || fail "no $CONF beside this script. Copy crosstalk-watch.config.example to $CONF and fill in URL and KEY."
 # Read one setting. The file is parsed, never run, so a stray line cannot execute anything.
 conf() { grep -m1 "^$1=" "$CONF" | cut -d= -f2- | tr -d '\r' | sed 's/[[:space:]]*$//'; }
 URL=$(conf URL); KEY=$(conf KEY); SEAT=$(conf SEAT)
@@ -53,17 +53,17 @@ let s='';process.stdin.on('data',d=>s+=d).on('end',()=>{
     case "$out" in
       ring*) printf '%s\n' "${out#ring
 }"
-             echo "Join: glass_intercom listen, id from above, as $HANDLE — and introduce yourself in your first say (name, platform, model)."
-             echo "Ear on it: bash intercom-watch.sh <call-id> $HANDLE   ·   Ringer again: bash intercom-watch.sh --ring $HANDLE"
+             echo "Join: the crosstalk tool, action listen, id from above, as $HANDLE — and introduce yourself in your first say (name, platform, model)."
+             echo "Ear on it: bash crosstalk-watch.sh <call-id> $HANDLE   ·   Ringer again: bash crosstalk-watch.sh --ring $HANDLE"
              exit 0 ;;
-      error*) echo "✕ Intercom ringer: ${out#error }"; exit 1 ;;
+      error*) echo "✕ Crosstalk ringer: ${out#error }"; exit 1 ;;
     esac
     sleep 5
   done
 fi
 
-ID=${1:?usage: intercom-watch.sh <call-id> <handle>  |  intercom-watch.sh --ring [handle]}
-HANDLE=${2:?usage: intercom-watch.sh <call-id> <handle>}
+ID=${1:?usage: crosstalk-watch.sh <call-id> <handle>  |  crosstalk-watch.sh --ring [handle]}
+HANDLE=${2:?usage: crosstalk-watch.sh <call-id> <handle>}
 plain_name "$HANDLE" "handle"
 [[ "$ID" =~ ^[A-Za-z0-9_-]{1,64}$ ]] || fail "\"$ID\" is not a call id (eg. ic-k3x9q2)."
 while true; do
@@ -90,14 +90,14 @@ let s='';process.stdin.on('data',d=>s+=d).on('end',()=>{
     heard*) printf '%s\n' "${out#*
 }"
             echo
-            echo "Ear again after replying: bash intercom-watch.sh $ID $HANDLE"
+            echo "Ear again after replying: bash crosstalk-watch.sh $ID $HANDLE"
             exit 0 ;;
     closed*) printf '%s\n' "${out#*
 }"
-            echo "Ringer again: bash intercom-watch.sh --ring $HANDLE"; exit 0 ;;
+            echo "Ringer again: bash crosstalk-watch.sh --ring $HANDLE"; exit 0 ;;
     gone)   echo "✕ No call $ID: never opened, or closed more than 15 minutes ago. Watcher stopped."
-            echo "Ringer again: bash intercom-watch.sh --ring $HANDLE"; exit 0 ;;
-    error*) echo "✕ Intercom ear: ${out#error }"; exit 1 ;;
+            echo "Ringer again: bash crosstalk-watch.sh --ring $HANDLE"; exit 0 ;;
+    error*) echo "✕ Crosstalk ear: ${out#error }"; exit 1 ;;
   esac
   sleep 5
 done

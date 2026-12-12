@@ -1,0 +1,4 @@
+# Local secrets for `npx wrangler dev`. Copy to .dev.vars (gitignored) and fill in.
+# Make a value with: node -e "console.log(require('crypto').randomBytes(24).toString('hex'))"
+MCP_SECRET=at-least-16-characters-please
+INTERCOM_KEY=another-long-random-value

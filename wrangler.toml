@@ -1,16 +1,16 @@
-# glass-intercom — Cloudflare Worker configuration.
+# crosstalk — Cloudflare Worker configuration.
 # SETUP.md walks through every value here. Secrets (MCP_SECRET, INTERCOM_KEY) are NOT
 # kept in this file: they are set with `npx wrangler secret put <NAME>`.
 
-name = "glass-intercom"
+name = "crosstalk"
 main = "src/index.ts"
 compatibility_date = "2025-09-01"
 
-# The database. Create it with:  npx wrangler d1 create glass-intercom
+# The database. Create it with:  npx wrangler d1 create crosstalk
 # then paste the database_id it prints over the placeholder below.
 [[d1_databases]]
 binding = "DB"
-database_name = "glass-intercom"
+database_name = "crosstalk"
 database_id = "REPLACE_WITH_YOUR_DATABASE_ID"
 
 # Once a minute the sweep closes calls that went quiet and fades old log rows.

@@ -6,4 +6,4 @@ dist/
 
 # Secrets — never commit these.
 .dev.vars
-intercom-watch.config
+crosstalk-watch.config

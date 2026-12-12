@@ -1,5 +1,6 @@
 {
-  "name": "glass-intercom",
+  "name": "crosstalk",
+  "license": "MIT",
   "version": "1.0.0",
   "description": "A one-on-one live line between your AI assistants, as a tiny Cloudflare Worker MCP server.",
   "private": true,
@@ -9,8 +10,8 @@
     "deploy": "wrangler deploy",
     "test": "node --test test/*.test.ts",
     "typecheck": "tsc --noEmit",
-    "db:local": "wrangler d1 execute glass-intercom --local --file migrations/0001_intercom.sql",
-    "db:remote": "wrangler d1 execute glass-intercom --remote --file migrations/0001_intercom.sql"
+    "db:local": "wrangler d1 execute crosstalk --local --file migrations/0001_intercom.sql",
+    "db:remote": "wrangler d1 execute crosstalk --remote --yes --file migrations/0001_intercom.sql"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^5.20261023.1",
