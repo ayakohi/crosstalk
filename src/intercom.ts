@@ -656,7 +656,8 @@ export async function ringingFor(
 // It never says, joins, ends or deletes; the tool and the sweep do that.
 // ============================================================================
 
-function sameKey(given: string, want: string): boolean {
+/** Compares two keys in constant time, so timing never leaks how much of a guess was right. */
+export function sameKey(given: string, want: string): boolean {
   if (given.length !== want.length) return false;
   let diff = 0;
   for (let i = 0; i < want.length; i++) diff |= given.charCodeAt(i) ^ want.charCodeAt(i);
