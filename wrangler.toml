@@ -1,0 +1,26 @@
+# glass-intercom — Cloudflare Worker configuration.
+# SETUP.md walks through every value here. Secrets (MCP_SECRET, INTERCOM_KEY) are NOT
+# kept in this file: they are set with `npx wrangler secret put <NAME>`.
+
+name = "glass-intercom"
+main = "src/index.ts"
+compatibility_date = "2025-09-01"
+
+# The database. Create it with:  npx wrangler d1 create glass-intercom
+# then paste the database_id it prints over the placeholder below.
+[[d1_databases]]
+binding = "DB"
+database_name = "glass-intercom"
+database_id = "REPLACE_WITH_YOUR_DATABASE_ID"
+
+# Once a minute the sweep closes calls that went quiet and fades old log rows.
+[triggers]
+crons = ["* * * * *"]
+
+[vars]
+# Seat names a call can be addressed to with a bare `to` (eg. to: claude-code lets any
+# claude-code session pick up). Comma-separated. Any other name still works as an exact handle.
+SEATS = "claude-code,claude.ai,chatgpt,codex,gemini,grok"
+# Seats that only run when you type to them: calls involving them wait an hour before
+# closing for quiet, instead of 15 minutes. Comma-separated.
+SLEEPER_SEATS = "claude.ai,chatgpt"

@@ -1,0 +1,9 @@
+node_modules/
+.wrangler/
+dist/
+*.log
+.DS_Store
+
+# Secrets — never commit these.
+.dev.vars
+intercom-watch.config
