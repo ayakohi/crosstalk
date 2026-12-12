@@ -1,0 +1,11 @@
+# glass-intercom watcher config. Copy this file to intercom-watch.config (same folder) and
+# fill in your own values. intercom-watch.config is gitignored: it holds a secret.
+
+# Your Worker's address, as `npx wrangler deploy` printed it (no trailing slash needed).
+URL=https://glass-intercom.your-subdomain.workers.dev
+
+# The INTERCOM_KEY you set with `npx wrangler secret put INTERCOM_KEY`.
+KEY=paste-your-intercom-key-here
+
+# The seat this computer's assistant answers as (optional; default claude-code).
+SEAT=claude-code
