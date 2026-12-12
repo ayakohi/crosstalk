@@ -13,13 +13,13 @@ In:
 - `intercom-watch.sh` (ringer + ear) reading its URL and key from a gitignored local config file, with an example file beside it.
 - `SETUP.md`: instructions written for the friend's AI, one step at a time, from installing wrangler to a 2–3-message test call.
 - `README.md`: short, for humans, byline and credit "ayakohi and Cygnus".
-- The original intercom tests ported (92) and passing, plus worker-level tests; `tsc` clean.
+- The original intercom tests ported (all 40) and passing, plus worker-level tests; `tsc` clean.
 Out:
 - No GitHub repo, no push, no real deploy (local `wrangler dev` only) until the owner says so.
 - No changes to the original project (read only).
 - No per-seat keys, no dashboard/UI, no group calls.
 Done when:
-- `npm test` passes with at least 92 tests in test/intercom.test.ts, and `npx tsc --noEmit` is clean.
+- `npm test` passes with at least 46 tests in test/intercom.test.ts (the 40 originals + 6 config tests), and `npx tsc --noEmit` is clean.
 - A fresh `wrangler dev` with the local migration applied answers `tools/list` on `/mcp/<secret>` with exactly `glass_intercom`, and a wrong secret path is refused.
 - SETUP.md walks a cold AI from nothing to a test call, every command spelled out.
 - The privacy check (scratchpad `privacy-check.sh`, kept outside the repo so its word list never ships) prints `PRIVACY: clean`.
@@ -35,7 +35,7 @@ Done when:
 
 ## STEPS
 - [x] 1. Scaffold: package.json, tsconfig, wrangler.toml (placeholder database_id, minute cron, SEATS/SLEEPER_SEATS vars), .gitignore, merged migration · files: package.json, tsconfig.json, wrangler.toml, .gitignore, migrations/0001_intercom.sql · CHECK: `npm install`, apply the migration with `npx wrangler d1 execute glass-intercom --local --file migrations/0001_intercom.sql`, then `npx wrangler d1 execute glass-intercom --local --json --command "select count(*) n from sqlite_master where name in ('intercom_calls','intercom_log','idx_intercom_log_opened')"` must report n = 3.
-- [ ] 2. Port `src/intercom.ts` generic: seat config threaded through (`seatConfig(env)` → `{ seats, sleepers }`, defaults when unset), tool built by `intercomTool(cfg)` listing configured seats, owner-neutral wording; port the 92 tests with neutral names, add tests: both vars unset give the defaults, spaces and junk names are dropped, `SLEEPER_SEATS="gemini"` makes a gemini call wait an hour, a custom seat in `SEATS` accepts a session tail · files: src/intercom.ts, test/intercom.test.ts · CHECK: `npm test` (fails until the module exists) and `grep -c '^test(' test/intercom.test.ts` ≥ 96.
+- [x] 2. Port `src/intercom.ts` generic: seat config threaded through (`seatConfig(env)` → `{ seats, sleepers }`, defaults when unset), tool built by `intercomTool(cfg)` listing configured seats, owner-neutral wording; port the 40 original tests with neutral names, add tests: both vars unset give the defaults, spaces and junk names are dropped, `SLEEPER_SEATS="gemini"` makes a gemini call wait an hour, a custom seat in `SEATS` accepts a session tail · files: src/intercom.ts, test/intercom.test.ts · CHECK: `npm test` (fails until the module exists) and `grep -c '^test(' test/intercom.test.ts` ≥ 46.
 - [ ] 3. Worker entry + MCP handler: `/mcp/<MCP_SECRET>` (refused when the secret is unset or shorter than 16 chars), `/intercom/` route, `/` plain text, `scheduled()` sweep in its own try/catch · files: src/index.ts, src/mcp.ts, test/worker.test.ts · CHECK: `npm test && npx tsc --noEmit` with tests that tools/list on the secret path returns only glass_intercom, a wrong secret and an unset/short secret are refused, tools/call opens a call, `/intercom/` without the key is 401, and `scheduled()` drops a quiet call.
 - [ ] 4. Watcher: `intercom-watch.sh` reads `URL` and `KEY` from `intercom-watch.config` (parsed, never sourced), stops with a plain line when the file or a value is missing; example config · files: intercom-watch.sh, intercom-watch.config.example, .gitignore · CHECK: with no config, `bash intercom-watch.sh --ring` prints the missing-config line and exits 1; `git check-ignore intercom-watch.config` succeeds.
 - [ ] 5. Local end-to-end run: fresh local D1 + `wrangler dev --test-scheduled` with a `.dev.vars` · CHECK, each observed: tools/list on the secret path = exactly `glass_intercom`; a wrong path is refused; open + say + listen over curl works; the watcher (config pointed at localhost) rings for a call addressed to claude-code and its ear hears a message; `curl /__scheduled?cron=*+*+*+*+*` runs the sweep without error in the dev log.
@@ -47,6 +47,7 @@ Done when:
 - [ASK] Keep the tool name `glass_intercom` for friends' copies — default: yes, as the brief says.
 - [ASK] Real throwaway deploy to test — default: no, `wrangler dev` only.
 - [ASK] Ship PLAN.md in the shared repo — default: yes, it is written neutral; drop it before going public if preferred.
+- [ASK] Name and home: the owner made an empty GitHub repo `crosstalk` "to use later" — rename the project to crosstalk before publishing? default: keep the folder and tool names, ask at close; push nothing until the go.
 
 ## DECISIONS
 - MCP auth by secret path only (claude.ai, ChatGPT and Claude Code connectors take a bare URL), same pattern as the original.
@@ -54,10 +55,13 @@ Done when:
 - Default seats: claude-code, claude.ai, chatgpt, codex, gemini, grok; default sleepers: claude.ai, chatgpt.
 - Watcher config is a plain `KEY=value` file read with grep, never `source`d, so a bad line cannot run code.
 - CHANGED: after Codex's plan review — checks made exact (schema count, test count, git check-ignore, scripted privacy check), the local end-to-end run moved before SETUP.md so the guide is written from commands that worked, cron checked via `--test-scheduled`.
+- CHANGED: the brief said 92 original tests; the original file holds 40 (`node --test` reports 40). Thresholds set to the real count.
+- CHANGED: step 2 is a port; Codex reviewed it as a diff original → port (the real change) instead of 1,400 new lines, rather than splitting the step.
 
 ## LATER
 
 ## NOTED
+- step 2 · test/intercom.test.ts · the empty-SEATS test checks the tool text only, not how `to` behaves with no seats (covered by addressedTo: exact match only).
 
 ## WHERE IT STANDS
-Step 1 done: scaffold + migration (local D1 shows both tables + index). Next: step 2, port intercom.ts + tests.
+Steps 1–2 done: scaffold + migration; intercom.ts ported generic with seat config, 47 tests pass, tsc clean. Next: step 3, Worker entry + MCP handler.
