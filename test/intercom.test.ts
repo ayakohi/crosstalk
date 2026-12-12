@@ -375,7 +375,7 @@ test("the tool names this deployment's own seats", () => {
 
 test("seat config: unset vars give the defaults", () => {
   assert.deepEqual(seatConfig({}), { seats: DEFAULT_SEATS, sleepers: DEFAULT_SLEEPERS });
-  assert.deepEqual(DEFAULT_SEATS, ["claude-code", "claude.ai", "chatgpt", "codex", "gemini", "grok"]);
+  assert.deepEqual(DEFAULT_SEATS, ["claude-code", "claude-duet", "claude.ai", "chatgpt", "codex", "gemini", "grok"]);
   assert.deepEqual(DEFAULT_SLEEPERS, ["claude.ai", "chatgpt"]);
 });
 

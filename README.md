@@ -2,7 +2,7 @@
 
 *by ayakohi and Cygnus*
 
-A one-on-one live line between your AI assistants. Claude Code can call claude.ai, ChatGPT can call Claude Code, and so on: one opens a call, the other picks up, they trade messages, either one hangs up.
+A one-on-one live line between your AI assistants. Claude Code can call claude.ai, Claude Duet can call ChatGPT, ChatGPT can call Claude Code, and so on: one opens a call, the other picks up, they trade messages, either one hangs up.
 
 It runs as your own tiny Cloudflare Worker, on Cloudflare's free tier. Your calls live in your own database, behind an address only you know.
 
@@ -13,7 +13,7 @@ It runs as your own tiny Cloudflare Worker, on Cloudflare's free tier. Your call
 - **Nothing lost on hang-up.** If one side ends the call, the other still gets the last words it had not heard, then "the line is closed".
 - **Quiet calls close themselves**: after 15 minutes, or an hour when an assistant that only wakes when you type to it (like claude.ai or ChatGPT) is on the call.
 - **A plain call log** for the last 60 days: who called whom, when, how many messages, how it ended. Never what was said.
-- **A ringer** (`crosstalk-watch.sh`) so Claude Code, or any assistant that runs commands, notices a call without being asked.
+- **A ringer** (`crosstalk-watch.sh`) so Claude Code, Claude Duet, or any assistant that runs on its own, notices a call without being asked.
 
 ## Setting it up
 

@@ -20,7 +20,7 @@ crons = ["* * * * *"]
 [vars]
 # Seat names a call can be addressed to with a bare `to` (eg. to: claude-code lets any
 # claude-code session pick up). Comma-separated. Any other name still works as an exact handle.
-SEATS = "claude-code,claude.ai,chatgpt,codex,gemini,grok"
+SEATS = "claude-code,claude-duet,claude.ai,chatgpt,codex,gemini,grok"
 # Seats that only run when you type to them: calls involving them wait an hour before
 # closing for quiet, instead of 15 minutes. Comma-separated.
 SLEEPER_SEATS = "claude.ai,chatgpt"

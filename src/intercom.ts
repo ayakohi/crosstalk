@@ -78,7 +78,7 @@ export interface SeatConfig {
   sleepers: string[]; // seats that only run when the owner types to them: their calls wait an hour
 }
 
-export const DEFAULT_SEATS = ["claude-code", "claude.ai", "chatgpt", "codex", "gemini", "grok"];
+export const DEFAULT_SEATS = ["claude-code", "claude-duet", "claude.ai", "chatgpt", "codex", "gemini", "grok"];
 export const DEFAULT_SLEEPERS = ["claude.ai", "chatgpt"];
 export const DEFAULT_CONFIG: SeatConfig = { seats: DEFAULT_SEATS, sleepers: DEFAULT_SLEEPERS };
 
