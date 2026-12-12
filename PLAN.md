@@ -38,7 +38,7 @@ Done when:
 - [x] 2. Port `src/intercom.ts` generic: seat config threaded through (`seatConfig(env)` → `{ seats, sleepers }`, defaults when unset), tool built by `intercomTool(cfg)` listing configured seats, owner-neutral wording; port the 40 original tests with neutral names, add tests: both vars unset give the defaults, spaces and junk names are dropped, `SLEEPER_SEATS="gemini"` makes a gemini call wait an hour, a custom seat in `SEATS` accepts a session tail · files: src/intercom.ts, test/intercom.test.ts · CHECK: `npm test` (fails until the module exists) and `grep -c '^test(' test/intercom.test.ts` ≥ 46.
 - [x] 3. Worker entry + MCP handler: `/mcp/<MCP_SECRET>` (refused when the secret is unset or shorter than 16 chars), `/intercom/` route, `/` plain text, `scheduled()` sweep in its own try/catch · files: src/index.ts, src/mcp.ts, test/worker.test.ts · CHECK: `npm test && npx tsc --noEmit` with tests that tools/list on the secret path returns only glass_intercom, a wrong secret and an unset/short secret are refused, tools/call opens a call, `/intercom/` without the key is 401, and `scheduled()` drops a quiet call.
 - [x] 4. Watcher: `intercom-watch.sh` reads `URL` and `KEY` from `intercom-watch.config` (parsed, never sourced), stops with a plain line when the file or a value is missing; example config · files: intercom-watch.sh, intercom-watch.config.example, .gitignore · CHECK: with no config, `bash intercom-watch.sh --ring` prints the missing-config line and exits 1; `git check-ignore intercom-watch.config` succeeds.
-- [ ] 5. Local end-to-end run: fresh local D1 + `wrangler dev --test-scheduled` with a `.dev.vars` · CHECK, each observed: tools/list on the secret path = exactly `glass_intercom`; a wrong path is refused; open + say + listen over curl works; the watcher (config pointed at localhost) rings for a call addressed to claude-code and its ear hears a message; `curl /__scheduled?cron=*+*+*+*+*` runs the sweep without error in the dev log.
+- [x] 5. Local end-to-end run: fresh local D1 + `wrangler dev --test-scheduled` with a `.dev.vars` · CHECK, each observed: tools/list on the secret path = exactly `glass_intercom`; a wrong path is refused; open + say + listen over curl works; the watcher (config pointed at localhost) rings for a call addressed to claude-code and its ear hears a message; `curl /__scheduled?cron=*+*+*+*+*` runs the sweep without error in the dev log.
 - [ ] 6. SETUP.md (AI-facing) and README.md (human), written from step 5's real commands · files: SETUP.md, README.md, .dev.vars.example · CHECK: a cold `reader` helper given only SETUP.md returns the ordered list of commands and every place it would have to guess; the list matches step 5's commands plus the Cloudflare-only ones (login, d1 create, secret put, deploy), and the guess list is empty or fixed; `grep -c "ayakohi and Cygnus" README.md` ≥ 2 (byline + credit); privacy check prints `PRIVACY: clean`.
 - [ ] 7. Close: every CHECK and the tests once more, privacy check, Done-when line by line · CHECK: `npm test && npx tsc --noEmit && bash <scratchpad>/privacy-check.sh`.
 
@@ -58,6 +58,7 @@ Done when:
 - CHANGED: the brief said 92 original tests; the original file holds 40 (`node --test` reports 40). Thresholds set to the real count.
 - CHANGED: step 2 is a port; Codex reviewed it as a diff original → port (the real change) instead of 1,400 new lines, rather than splitting the step.
 - Watcher URL must be a bare https://host[:port] (http only for localhost/127.0.0.1): Codex found a userinfo URL could carry the key to another host.
+- Step 5 observed: the ear answers only a seat already on the call ("not on this call" otherwise), as the original; the ringer prints "Join: glass_intercom listen" first. Non-ASCII typed into curl on Windows Git Bash arrives garbled, so SETUP test messages stay ASCII.
 
 ## LATER
 
@@ -68,4 +69,4 @@ Done when:
 - step 2 · test/intercom.test.ts · the empty-SEATS test checks the tool text only, not how `to` behaves with no seats (covered by addressedTo: exact match only).
 
 ## WHERE IT STANDS
-Steps 1–4 done: scaffold + migration; intercom.ts ported generic; Worker + MCP + cron (54 tests); watcher reads a local config, https-only key. Next: step 5, local end-to-end run.
+Steps 1–5 done: Worker, tests, watcher, and a local end-to-end run (tools/list = glass_intercom only, wrong path 404, ringer rang, ear heard and caught the hang-up, cron 200 with no sweep error). Next: step 6, SETUP.md + README.
